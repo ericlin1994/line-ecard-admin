@@ -1023,7 +1023,25 @@
   ['qDate', 'qNo', 'qTo', 'qContact', 'qProject', 'qAddr', 'qPrice', 'qNote'].forEach(function (id) {
     $(id).addEventListener('input', render);
   });
-  $('qBtnPrint').addEventListener('click', function () { window.print(); });
+  $('qBtnPrint').addEventListener('click', function () {
+    /* 瀏覽器「存成 PDF」的預設檔名取自 document.title：列印期間暫時改成客戶名 */
+    var customer = ($('qTo').value || '').trim() || ($('qProject').value || '').trim();
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var date = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    var name = (customer ? '報價單_' + customer + '_' + date : '報價單_' + date)
+      .replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var prevTitle = document.title, restored = false;
+    function restore() {
+      if (restored) return;
+      restored = true;
+      document.title = prevTitle;
+      window.removeEventListener('afterprint', restore);
+    }
+    document.title = name;
+    window.addEventListener('afterprint', restore);
+    setTimeout(restore, 60000);
+    window.print();
+  });
 
   /* 手機版：預覽縮放到容器寬度（只影響畫面；列印時由 @media print 還原） */
   function fitSheet() {

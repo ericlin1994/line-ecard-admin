@@ -248,13 +248,13 @@
       <div class="card">
         <div class="bar">
           <div><label>推薦碼<input id="oRef" maxlength="8"></label></div>
-          <div><label>付款狀態<select id="oPay"><option value="">全部</option><option>pending</option><option value="deposit">已付訂金</option><option>paid</option><option>failed</option></select></label></div>
-          <div><label>類型<select id="oKind"><option value="">全部</option><option>build</option><option>monthly</option></select></label></div>
+          <div><label>付款狀態<select id="oPay"><option value="">全部</option><option value="pending">待付</option><option value="deposit">已付訂金</option><option value="paid">已結清</option><option value="failed">失敗</option></select></label></div>
+          <div><label>類型<select id="oKind"><option value="">全部</option><option value="build">建置費</option><option value="monthly">月費</option></select></label></div>
           <button id="oLoad" class="b p">查詢</button>
         </div>
         <div class="bar" id="oAddBar" style="border-top:1px dashed var(--line);padding-top:10px">
           <div style="flex-basis:100%;font-size:13px;font-weight:600">新增收款（匯款單）</div>
-          <div><label>slug<input id="nSlug"></label></div>
+          <div><label>客戶代號<input id="nSlug"></label></div>
           <div><label>方案<select id="nPlan"><option>L1</option><option>L2</option><option>L3</option></select></label></div>
           <div><label>金額（合約總額）<input id="nAmt" type="number" min="0"></label></div>
           <div><label>推薦碼（選填）<input id="nRef" maxlength="8"></label></div>
@@ -551,16 +551,17 @@
       var rows = (j.orders || []).slice().sort(function (a, b) { return (Number(b.paid_at) || 0) - (Number(a.paid_at) || 0); });
       if (!rows.length) { $('ordersTbl').innerHTML = '<div class="empty">沒有符合的訂單</div>'; return; }
       var cs = { earned: 'warn', paid: 'ok', 'void': 'bad', none: 'off' };
-      $('ordersTbl').innerHTML = '<table><thead><tr><th>訂單編號</th><th>slug</th><th>方案</th><th>類型</th><th class="n">金額</th><th>推薦碼</th><th>付款</th><th>佣金狀態</th><th class="n">佣金</th><th>付款日</th><th></th></tr></thead><tbody>' +
+      var KIND_TXT = { build: '建置費', monthly: '月費' }, CS_TXT = { none: '無', earned: '待撥', paid: '已撥', 'void': '已回沖' };
+      $('ordersTbl').innerHTML = '<table><thead><tr><th>訂單編號</th><th>客戶代號</th><th>方案</th><th>類型</th><th class="n">金額</th><th>推薦碼</th><th>付款</th><th>佣金狀態</th><th class="n">佣金</th><th>付款日</th><th></th></tr></thead><tbody>' +
         rows.map(function (o) {
           var can = o.kind === 'build' && o.pay_status === 'paid' && o.commission_status === 'earned';
           var tn = esc(o.merchant_trade_no), acts = '';
           if (o.pay_status === 'pending' || o.pay_status === 'failed') acts += '<button class="b" data-dep="' + tn + '">標記已付訂金</button> ';
           if (o.pay_status === 'deposit') acts += '<button class="b p" data-paid="' + tn + '">標記已結清</button> ';
           if (can) acts += '<button class="b d" data-refund="' + tn + '">回沖</button>';
-          return '<tr><td>' + esc(o.merchant_trade_no) + '</td><td>' + esc(o.slug) + '</td><td>' + esc(o.plan) + '</td><td>' + esc(o.kind) +
+          return '<tr><td>' + esc(o.merchant_trade_no) + '</td><td>' + esc(o.slug) + '</td><td>' + esc(o.plan) + '</td><td>' + esc(KIND_TXT[o.kind] || o.kind) +
             '</td><td class="n">' + money(o.amount) + '</td><td>' + esc(o.ref_code) + '</td><td><span class="tag ' + (PS_CLS[o.pay_status] || 'off') + '">' + esc(PS_TXT[o.pay_status] || o.pay_status) + '</span>' +
-            '</td><td><span class="tag ' + (cs[o.commission_status] || 'off') + '">' + esc(o.commission_status) + '</span></td><td class="n">' + money(o.commission_amount) +
+            '</td><td><span class="tag ' + (cs[o.commission_status] || 'off') + '">' + esc(CS_TXT[o.commission_status] || o.commission_status) + '</span></td><td class="n">' + money(o.commission_amount) +
             '</td><td>' + esc(tpeDate(o.paid_at)) + '</td><td>' + acts + '</td></tr>';
         }).join('') + '</tbody></table>';
     }, fail);

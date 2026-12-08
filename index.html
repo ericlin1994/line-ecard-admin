@@ -209,7 +209,7 @@
         <details>
           <summary>客戶清單管理</summary>
           <div class="opsedit">
-            <input id="opsAddSlug" placeholder="slug" aria-label="slug">
+            <input id="opsAddSlug" placeholder="客戶代號" aria-label="slug">
             <input id="opsAddName" placeholder="顯示名稱" aria-label="顯示名稱">
             <button id="opsAddBtn" class="b p">新增客戶</button>
           </div>
@@ -569,7 +569,7 @@
   $('oLoad').onclick = loadOrders;
   $('nAdd').onclick = function () {
     var slug = $('nSlug').value.trim(), amt = $('nAmt').value.trim();
-    if (!slug || !amt) { fail(new Error('slug 與金額必填')); return; }
+    if (!slug || !amt) { fail(new Error('客戶代號與金額必填')); return; }
     var ps = $('nPay').value, ref = $('nRef').value.trim().toUpperCase();
     var q = { orderset: 'MAN' + Date.now(), slug: slug, plan: $('nPlan').value, kind: 'build', amount: Number(amt), ref: ref || undefined, pay_status: ps, note: $('nNote').value.trim() };
     if (ps !== 'pending') q.paid_at = Date.now();
